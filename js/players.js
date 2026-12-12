@@ -208,7 +208,7 @@ function createPlayerCard(player) {
                     <h3 style="margin:0; font-size:1.15rem;">${player.name}</h3>
                     ${historyButton(player.name, 'Match history')}
 
-                    <div style="display:flex; gap:14px; margin-top:4px;">
+                    <div data-export-ranks style="display:flex; gap:14px; margin-top:4px;">
                         <div style="text-align:center;">
                             <div style="font-size:0.75rem; color:#FFD700;">Bat</div>
                             <div style="font-weight:700;">${battingRankDisplay}</div>
@@ -223,21 +223,21 @@ function createPlayerCard(player) {
                         </div>
                     </div>
 
-                    <div style="margin-top:6px; font-size:0.85rem; color:#bcd;">
+                    <div data-export-summary style="margin-top:6px; font-size:0.85rem; color:#bcd;">
                         Matches: ${safeDisplay(player.matches)} • Innings: ${safeDisplay(player.innings)}
                     </div>
                 </div>
             </div>
 
             <div style="margin-top:10px; display:flex; gap:12px; flex-wrap:wrap;">
-                <div style="flex:1; min-width:160px;">
+                <div data-export-section style="flex:1; min-width:160px;">
                     <div style="font-size:0.85rem; color:#9be7d6;">Batting</div>
                     <div style="font-weight:700;">Runs: ${safeDisplay(player.total_runs)}</div>
                     <div style="font-size:0.85rem; color:#cfe;">HS: ${safeDisplay(player.highest_score)} • 4s: ${safeDisplay(player.fours)} • 6s: ${safeDisplay(player.sixes)}</div>
                     <div style="font-size:0.85rem; color:#cfe; margin-top:4px;">Balls: ${safeDisplay(player.balls_faced)} • SR: ${strikeRate} • AVG: ${battingAvg}</div>
                 </div>
 
-                <div style="flex:1; min-width:160px;">
+                <div data-export-section style="flex:1; min-width:160px;">
                     <div style="font-size:0.85rem; color:#9be7d6;">Bowling</div>
                     <div style="font-weight:700;">Wickets: ${safeDisplay(player.wickets)}</div>
                     <div style="font-size:0.85rem; color:#cfe;">Best: ${bestSpellDisplay} • Overs: ${overs}</div>
@@ -247,14 +247,72 @@ function createPlayerCard(player) {
 
                 <div style="flex-basis:100%; height:1px; background:rgba(255,255,255,0.1); margin:6px 0;"></div>
 
-                <div style="width:100%; display:flex; justify-content:space-between; flex-wrap:wrap; font-size:0.85rem; color:#bcd;">
+                <div data-export-points style="width:100%; display:flex; justify-content:space-between; flex-wrap:wrap; font-size:0.85rem; color:#bcd;">
                     <div>Bat Points: ${safeDisplay(player.batting_points)}</div>
                     <div>Bowl Points: ${safeDisplay(player.bowling_points)}</div>
                     <div>AllR Points: ${safeDisplay(player.allrounder_points)}</div>
                 </div>
             </div>
+            <button type="button" class="download-player-stats" style="margin-top:12px; padding:6px 10px; background:#102b30; color:#9be7d6; border:1px solid #376168; border-radius:4px; cursor:pointer;">
+                <span aria-hidden="true">&#10515;</span> <span>Download stats</span>
+            </button>
         </div>
     `;
+}
+
+async function downloadPlayerStats(card) {
+    const name = card.querySelector('h3').textContent.trim();
+    const fields = element => Array.from(element.children, child => child.textContent.trim());
+    const rows = [
+        ['Sooral Premier League', 28, '#9be7d6'],
+        [name, 52, '#ffffff'],
+        [card.querySelector('[data-export-summary]').textContent.trim(), 30],
+        [Array.from(card.querySelector('[data-export-ranks]').children, rank => fields(rank).join(' ')).join('   |   '), 30],
+    ];
+    for (const section of card.querySelectorAll('[data-export-section]')) {
+        const [heading, ...stats] = fields(section);
+        rows.push([heading, 36, '#9be7d6'], ...stats.map(stat => [stat, 30]));
+    }
+    rows.push(...fields(card.querySelector('[data-export-points]')).map(stat => [stat, 28, '#bcd']));
+
+    const canvas = document.createElement('canvas');
+    canvas.width = 1080;
+    canvas.height = 96 + rows.reduce((height, [, size]) => height + size * 2, 0);
+    const context = canvas.getContext('2d');
+    context.fillStyle = '#0b1220';
+    context.fillRect(0, 0, canvas.width, canvas.height);
+    const portrait = new Image();
+    portrait.crossOrigin = 'anonymous';
+    portrait.src = card.querySelector('img').src;
+    try {
+        await portrait.decode();
+    } catch {
+        portrait.src = 'images/default_player.jpg';
+        await portrait.decode();
+    }
+    const diameter = 144;
+    const crop = Math.min(portrait.naturalWidth, portrait.naturalHeight);
+    context.save();
+    context.beginPath();
+    context.arc(48 + diameter / 2, 48 + diameter / 2, diameter / 2, 0, 2 * Math.PI);
+    context.clip();
+    context.drawImage(portrait, (portrait.naturalWidth - crop) / 2, (portrait.naturalHeight - crop) / 2,
+        crop, crop, 48, 48, diameter, diameter);
+    context.restore();
+    let top = 48;
+    for (const [index, [text, size, color]] of rows.entries()) {
+        const left = index < 2 ? 48 + diameter + 32 : 48;
+        context.font = `${color ? 700 : 500} ${size}px sans-serif`;
+        context.fillStyle = color || '#e6eef8';
+        context.fillText(text, left, top + size, canvas.width - left - 48);
+        top += size * 2;
+    }
+    const link = document.createElement('a');
+    link.download = `${name.replace(/[^\p{L}\p{M}\p{N}-]+/gu, '-').replace(/^-+|-+$/g, '') || 'player'}-stats.png`;
+    link.href = canvas.toDataURL('image/png');
+    document.body.append(link);
+    link.click();
+    link.remove();
 }
 
 function renderPlayerCards(players) {
@@ -328,6 +386,11 @@ async function initPlayerStats() {
         allPlayersData = data.players.map(p => ({ ...p }));
         rankedPlayersData = sortPlayersByName(calculateRanks(allPlayersData));
         renderPlayerCards(rankedPlayersData);
+
+        document.getElementById('player-cards-container').addEventListener('click', event => {
+            const button = event.target.closest('.download-player-stats');
+            if (button) downloadPlayerStats(button.closest('.player-card'));
+        });
 
         document.getElementById('sort-by-select').addEventListener('change', () => {
             filterPlayers();

@@ -8,6 +8,7 @@ const kannadaLabels = {
     'Teams': 'ತಂಡಗಳು', 'Matches': 'ಪಂದ್ಯಗಳು', 'Playing XI': 'ಆಡುವ ಹನ್ನೊಂದು ಆಟಗಾರರು', 'Season squad': 'ಆವೃತ್ತಿಯ ತಂಡ', 'Owners:': 'ಮಾಲೀಕರು:', 'Not listed': 'ಮಾಹಿತಿ ಇಲ್ಲ',
     'Squad not entered. Scorecard appearances:': 'ತಂಡದ ಪಟ್ಟಿ ಲಭ್ಯವಿಲ್ಲ. ಸ್ಕೋರ್‌ಕಾರ್ಡ್‌ನಲ್ಲಿ ಕಾಣಿಸಿದ ಆಟಗಾರರು:', 'No appearances recorded.': 'ಆಟಗಾರರ ದಾಖಲೆ ಇಲ್ಲ.', 'Lineup not entered.': 'ಆಟಗಾರರ ಪಟ್ಟಿಯನ್ನು ಇನ್ನೂ ದಾಖಲಿಸಿಲ್ಲ.',
     'Click to view scorecard →': 'ಸ್ಕೋರ್‌ಕಾರ್ಡ್ ನೋಡಿ →', 'Tap for details': 'ವಿವರಗಳನ್ನು ನೋಡಿ', 'View Full Scorecard': 'ಸಂಪೂರ್ಣ ಸ್ಕೋರ್‌ಕಾರ್ಡ್ ನೋಡಿ', 'Match Scorecard': 'ಪಂದ್ಯದ ಸ್ಕೋರ್‌ಕಾರ್ಡ್', 'Scorecard': 'ಸ್ಕೋರ್‌ಕಾರ್ಡ್', 'Summary': 'ಸಾರಾಂಶ', 'Match Result': 'ಪಂದ್ಯದ ಫಲಿತಾಂಶ', 'Man of the Match': 'ಪಂದ್ಯಶ್ರೇಷ್ಠ', 'WINNER': 'ವಿಜೇತ', 'VS': 'ವಿರುದ್ಧ', 'vs': 'ವಿರುದ್ಧ',
+    'Download stats': 'ಅಂಕಿಅಂಶ ಡೌನ್‌ಲೋಡ್',
     'Match history': 'ಪಂದ್ಯಗಳ ಇತಿಹಾಸ', 'Career totals unavailable': 'ವೃತ್ತಿಜೀವನದ ಅಂಕಿಅಂಶಗಳು ಲಭ್ಯವಿಲ್ಲ', 'No batting or bowling entries in available scorecards.': 'ಲಭ್ಯವಿರುವ ಸ್ಕೋರ್‌ಕಾರ್ಡ್‌ಗಳಲ್ಲಿ ಬ್ಯಾಟಿಂಗ್ ಅಥವಾ ಬೌಲಿಂಗ್ ದಾಖಲೆಗಳಿಲ್ಲ.',
     'Search players...': 'ಆಟಗಾರರನ್ನು ಹುಡುಕಿ...', 'Search players by name...': 'ಹೆಸರಿನಿಂದ ಆಟಗಾರರನ್ನು ಹುಡುಕಿ...', 'Sort By:': 'ವಿಂಗಡಿಸಿ:', 'Sort by': 'ವಿಂಗಡಿಸಿ', 'Name': 'ಹೆಸರು', 'Player Name (A-Z)': 'ಆಟಗಾರರ ಹೆಸರು (A-Z)',
     'Batting': 'ಬ್ಯಾಟಿಂಗ್', 'Bowling': 'ಬೌಲಿಂಗ್', 'Allrounder': 'ಆಲ್‌ರೌಂಡರ್', 'All-rounder': 'ಆಲ್‌ರೌಂಡರ್', 'Bat': 'ಬ್ಯಾಟಿಂಗ್', 'Bowl': 'ಬೌಲಿಂಗ್', 'AllR': 'ಆಲ್‌ರೌಂಡರ್', 'Batter': 'ಬ್ಯಾಟರ್', 'Bowler': 'ಬೌಲರ್', 'Player': 'ಆಟಗಾರ', 'Status': 'ಸ್ಥಿತಿ', 'Innings': 'ಇನಿಂಗ್ಸ್', '1st': 'ಮೊದಲ', '2nd': 'ಎರಡನೇ',
