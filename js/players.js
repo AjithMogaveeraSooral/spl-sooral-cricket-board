@@ -263,24 +263,42 @@ function createPlayerCard(player) {
 async function downloadPlayerStats(card) {
     const name = card.querySelector('h3').textContent.trim();
     const fields = element => Array.from(element.children, child => child.textContent.trim());
-    const rows = [
-        ['Sooral Premier League', 28, '#9be7d6'],
-        [name, 52, '#ffffff'],
-        [card.querySelector('[data-export-summary]').textContent.trim(), 30],
-        [Array.from(card.querySelector('[data-export-ranks]').children, rank => fields(rank).join(' ')).join('   |   '), 30],
-    ];
-    for (const section of card.querySelectorAll('[data-export-section]')) {
-        const [heading, ...stats] = fields(section);
-        rows.push([heading, 36, '#9be7d6'], ...stats.map(stat => [stat, 30]));
-    }
-    rows.push(...fields(card.querySelector('[data-export-points]')).map(stat => [stat, 28, '#bcd']));
 
     const canvas = document.createElement('canvas');
-    canvas.width = 1080;
-    canvas.height = 96 + rows.reduce((height, [, size]) => height + size * 2, 0);
+        canvas.width = 863;
+        canvas.height = 718;
     const context = canvas.getContext('2d');
-    context.fillStyle = '#0b1220';
+        const accent = '#02f4d4';
+        const muted = '#bbcddd';
+        const primary = '#e6eef8';
+        await document.fonts.ready;
+        const family = getComputedStyle(card).fontFamily;
+        function write(text, left, baseline, width, size, color, weight = 500) {
+            context.font = `${weight} ${size}px ${family}`;
+            context.fillStyle = color;
+            context.fillText(text, left, baseline, width);
+            return Math.min(width, context.measureText(text).width);
+        }
+        function bar(left, top, width, height, color) {
+            context.fillStyle = color;
+            context.fillRect(left, top, width, height);
+        }
+        context.fillStyle = '#101825';
     context.fillRect(0, 0, canvas.width, canvas.height);
+        context.beginPath();
+        context.roundRect(5, 1, 857, 711, 18);
+        const background = context.createLinearGradient(0, 0, 0, canvas.height);
+        background.addColorStop(0, '#0b1220');
+        background.addColorStop(1, '#061219');
+        context.fillStyle = background;
+        context.fill();
+        context.strokeStyle = accent;
+        context.lineWidth = 2;
+        context.stroke();
+        context.save();
+        context.clip();
+        bar(5, 0, 857, 10, '#00d4b7');
+        context.restore();
     const portrait = new Image();
     portrait.crossOrigin = 'anonymous';
     portrait.src = card.querySelector('img').src;
@@ -290,23 +308,58 @@ async function downloadPlayerStats(card) {
         portrait.src = 'images/default_player.jpg';
         await portrait.decode();
     }
-    const diameter = 144;
     const crop = Math.min(portrait.naturalWidth, portrait.naturalHeight);
     context.save();
     context.beginPath();
-    context.arc(48 + diameter / 2, 48 + diameter / 2, diameter / 2, 0, 2 * Math.PI);
+    context.arc(110, 173, 78, 0, 2 * Math.PI);
     context.clip();
     context.drawImage(portrait, (portrait.naturalWidth - crop) / 2, (portrait.naturalHeight - crop) / 2,
-        crop, crop, 48, 48, diameter, diameter);
+        crop, crop, 32, 95, 156, 156);
     context.restore();
-    let top = 48;
-    for (const [index, [text, size, color]] of rows.entries()) {
-        const left = index < 2 ? 48 + diameter + 32 : 48;
-        context.font = `${color ? 700 : 500} ${size}px sans-serif`;
-        context.fillStyle = color || '#e6eef8';
-        context.fillText(text, left, top + size, canvas.width - left - 48);
-        top += size * 2;
-    }
+    context.strokeStyle = '#153d40';
+    context.lineWidth = 4;
+    context.stroke();
+    write(name, 214, 67, 624, 37, accent, 700);
+    bar(214, 106, 624, 4, '#164c50');
+    const history = card.querySelector('[data-history-player]');
+    if (history) bar(214, 159, write(history.textContent.trim(), 214, 153, 624, 32, accent), 3, accent);
+    let rankLeft = 214;
+    Array.from(card.querySelector('[data-export-ranks]').children).forEach((rank, index) => {
+        const [label, value] = fields(rank);
+        const labelWidth = write(label, rankLeft, 208, 160, 24, ['#ffd700', '#c0c0c0', '#cd7f32'][index]);
+        const valueWidth = write(value, rankLeft, 252, 160, 34, primary, 700);
+        rankLeft += Math.max(labelWidth, valueWidth) + 30;
+    });
+    write(card.querySelector('[data-export-summary]').textContent.trim(), 214, 307, 624, 27, muted);
+
+    card.querySelectorAll('[data-export-section]').forEach((section, index) => {
+        const left = index === 0 ? 30 : 446;
+        const [heading, total, ...details] = fields(section);
+        write(heading, left, 369, 392, 27, '#9be7d6');
+        write(total, left, 416, 392, 32, primary, 700);
+        let baseline = 459;
+        details.forEach((line, row) => {
+            context.font = `500 27px ${family}`;
+            const split = line.lastIndexOf(' ');
+            const wrap = context.measureText(line).width > 392 && split > 0 && baseline <= 551 - (details.length - row - 1) * 50;
+            write(wrap ? line.slice(0, split) : line, left, baseline, 392, 27, '#ccffee');
+            if (wrap) {
+                baseline += 42;
+                write(line.slice(split + 1), left, baseline, 392, 27, '#ccffee');
+            }
+            baseline += 50;
+        });
+    });
+    bar(30, 607, 808, 2, '#263239');
+    const points = fields(card.querySelector('[data-export-points]'));
+    context.font = `500 27px ${family}`;
+    const widths = points.map(text => context.measureText(text).width);
+    const scale = Math.min(1, 776 / widths.reduce((sum, width) => sum + width, 0));
+    const gap = (808 - widths.reduce((sum, width) => sum + width * scale, 0)) / (points.length - 1);
+    let pointLeft = 30;
+    points.forEach((text, index) => {
+        pointLeft += write(text, pointLeft, 675, widths[index] * scale, 27, muted) + gap;
+    });
     const link = document.createElement('a');
     link.download = `${name.replace(/[^\p{L}\p{M}\p{N}-]+/gu, '-').replace(/^-+|-+$/g, '') || 'player'}-stats.png`;
     link.href = canvas.toDataURL('image/png');
